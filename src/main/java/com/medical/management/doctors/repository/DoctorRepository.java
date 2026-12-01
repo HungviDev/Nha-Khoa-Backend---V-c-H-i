@@ -23,18 +23,17 @@ public interface DoctorRepository extends JpaRepository<Doctor, Long> {
 
     boolean existsByUserId(Long userId);
 
-    @EntityGraph(attributePaths = {"user", "user.role"})
-    @Query(value = "SELECT d FROM Doctor d WHERE d.user.role.id = 3 AND " +
-           "(:keyword IS NULL OR :keyword = '' OR " +
+    @Query(value = "SELECT d FROM Doctor d JOIN FETCH d.user u JOIN FETCH u.role r WHERE r.id = 3 AND " +
+           "(:keyword IS NULL OR " +
            "LOWER(d.specialization) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
-           "LOWER(d.user.fullname) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
-           "LOWER(d.user.email) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
+           "LOWER(u.fullname) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
+           "LOWER(u.email) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
            "d.user.phone LIKE CONCAT('%', :keyword, '%'))",
-           countQuery = "SELECT count(d) FROM Doctor d WHERE d.user.role.id = 3 AND " +
-           "(:keyword IS NULL OR :keyword = '' OR " +
+           countQuery = "SELECT count(d) FROM Doctor d JOIN d.user u JOIN u.role r WHERE r.id = 3 AND " +
+           "(:keyword IS NULL OR " +
            "LOWER(d.specialization) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
-           "LOWER(d.user.fullname) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
-           "LOWER(d.user.email) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
+           "LOWER(u.fullname) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
+           "LOWER(u.email) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
            "d.user.phone LIKE CONCAT('%', :keyword, '%'))")
     Page<Doctor> searchDoctors(@Param("keyword") String keyword, Pageable pageable);
 }

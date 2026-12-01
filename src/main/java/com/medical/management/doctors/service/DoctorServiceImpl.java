@@ -26,7 +26,8 @@ public class DoctorServiceImpl implements DoctorService {
     @Override
     @Transactional(readOnly = true)
     public PageResponse<DoctorResponse> getDoctors(String keyword, Pageable pageable) {
-        Page<Doctor> page = doctorRepository.searchDoctors(keyword, pageable);
+        String cleanKeyword = (keyword != null && !keyword.trim().isEmpty()) ? keyword.trim() : null;
+        Page<Doctor> page = doctorRepository.searchDoctors(cleanKeyword, pageable);
         return PageResponse.from(page.map(DoctorResponse::fromEntity));
     }
 

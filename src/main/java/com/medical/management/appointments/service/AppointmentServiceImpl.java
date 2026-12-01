@@ -12,6 +12,7 @@ import com.medical.management.common.exception.ResourceNotFoundException;
 import com.medical.management.common.response.PageResponse;
 import com.medical.management.doctors.entity.Doctor;
 import com.medical.management.doctors.repository.DoctorRepository;
+import com.medical.management.mail.service.EmailService;
 import com.medical.management.medicalrecords.entity.MedicalRecord;
 import com.medical.management.medicalrecords.repository.MedicalRecordRepository;
 import com.medical.management.services.entity.MedicalService;
@@ -40,6 +41,7 @@ public class AppointmentServiceImpl implements AppointmentService {
     private final DoctorRepository doctorRepository;
     private final MedicalServiceRepository medicalServiceRepository;
     private final TreatmentRouteRepository treatmentRouteRepository;
+    private final EmailService emailService;
 
     @Override
     @Transactional(readOnly = true)
@@ -97,6 +99,7 @@ public class AppointmentServiceImpl implements AppointmentService {
                 .stageName(request.getStageName())
                 .build();
         Appointment saved = appointmentRepository.save(appointment);
+        emailService.sendAppointmentCreatedEmail(saved);
         return AppointmentResponse.fromEntity(saved);
     }
 
@@ -208,6 +211,9 @@ public class AppointmentServiceImpl implements AppointmentService {
             medicalRecordRepository.save(medicalRecord);
         }
         Appointment updated = appointmentRepository.save(appointment);
+        if (request.getStatus() == AppointmentStatus.CONFIRMED) {
+            emailService.sendAppointmentConfirmedEmail(updated);
+        }
 
         return AppointmentResponse.fromEntity(updated);
     }

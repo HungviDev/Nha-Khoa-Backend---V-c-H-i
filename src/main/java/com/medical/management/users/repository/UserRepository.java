@@ -32,9 +32,15 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByPhone(String phone);
 
-    @EntityGraph(attributePaths = {"role"})
-    @Query("SELECT u FROM User u WHERE " +
-           "(:keyword IS NULL OR :keyword = '' OR " +
+    @Query(value = "SELECT u FROM User u JOIN FETCH u.role r WHERE " +
+           "(UPPER(r.name) IN ('CUSTOMER', 'ROLE_CUSTOMER', 'ROLE_PATIENT', 'PATIENT') OR r.id = 2) AND " +
+           "(:keyword IS NULL OR " +
+           "LOWER(u.fullname) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
+           "LOWER(u.email) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
+           "u.phone LIKE CONCAT('%', :keyword, '%'))",
+           countQuery = "SELECT count(u) FROM User u JOIN u.role r WHERE " +
+           "(UPPER(r.name) IN ('CUSTOMER', 'ROLE_CUSTOMER', 'ROLE_PATIENT', 'PATIENT') OR r.id = 2) AND " +
+           "(:keyword IS NULL OR " +
            "LOWER(u.fullname) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
            "LOWER(u.email) LIKE LOWER(CONCAT('%', :keyword, '%')) OR " +
            "u.phone LIKE CONCAT('%', :keyword, '%'))")

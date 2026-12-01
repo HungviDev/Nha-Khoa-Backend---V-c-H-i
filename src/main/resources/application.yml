@@ -1,8 +1,28 @@
 spring:
   application:
     name: medical-management
+  config:
+    import: optional:file:.env[.properties]
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:dev}
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_APP_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          ssl:
+            trust: smtp.gmail.com
 
 server:
   port: ${SERVER_PORT:8080}
@@ -15,6 +35,19 @@ app:
     secret: ${JWT_SECRET:9a4f2c8d3e71b5a6c0d8e2f4a7b9c1d3e5f7a9b2c4d6e8f0a2b4c6d8e0f2a4b6}
     expiration-ms: ${JWT_EXPIRATION_MS:86400000} # 24 hours
     refresh-expiration-ms: ${JWT_REFRESH_EXPIRATION_MS:604800000} # 7 days
+
+# Cloudinary Configuration
+cloudinary:
+  cloud-name: ${CLOUDINARY_CLOUD_NAME:}
+  api-key: ${CLOUDINARY_API_KEY:}
+  api-secret: ${CLOUDINARY_API_SECRET:}
+
+# AI Gemini LLM Configuration (OpenAI-compatible endpoint)
+ai:
+  llm:
+    api-url: ${AI_LLM_API_URL:https://generativelanguage.googleapis.com/v1beta/openai/chat/completions}
+    api-key: ${AI_LLM_API_KEY:}
+    model: ${AI_LLM_MODEL:gemini-3.5-flash-lite}
 
 # Springdoc OpenAPI / Swagger Configuration
 springdoc:

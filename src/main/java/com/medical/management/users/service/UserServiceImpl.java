@@ -28,7 +28,8 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional(readOnly = true)
     public PageResponse<UserResponse> getUsers(String keyword, Pageable pageable) {
-        Page<User> usersPage = userRepository.searchUsers(keyword, pageable);
+        String cleanKeyword = (keyword != null && !keyword.trim().isEmpty()) ? keyword.trim() : null;
+        Page<User> usersPage = userRepository.searchUsers(cleanKeyword, pageable);
         return PageResponse.from(usersPage.map(UserResponse::fromEntity));
     }
 

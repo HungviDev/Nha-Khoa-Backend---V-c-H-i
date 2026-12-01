@@ -18,7 +18,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -101,6 +104,19 @@ public class PaymentController {
             @Valid @RequestBody PaymentConfirmRequest request) {
         PaymentResponse confirmed = paymentService.confirmPayment(id, request);
         return ResponseEntity.ok(ApiResponse.success("Payment confirmed successfully", confirmed));
+    }
+
+    @GetMapping("/{id}/invoice-pdf")
+    @PreAuthorize("hasAnyRole('ADMIN', 'DOCTOR', 'PATIENT')")
+    @Operation(summary = "Export PDF invoice for a successful payment (status = SUCCESS)")
+    public ResponseEntity<byte[]> exportInvoicePdf(@PathVariable Long id) {
+        byte[] pdfBytes = paymentService.generateInvoicePdf(id);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_PDF);
+        headers.setContentDisposition(ContentDisposition.inline()
+                .filename("hoa-don-" + id + ".pdf")
+                .build());
+        return new ResponseEntity<>(pdfBytes, headers, HttpStatus.OK);
     }
 
     // =========================================================================

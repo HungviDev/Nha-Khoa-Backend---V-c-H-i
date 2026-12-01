@@ -2,10 +2,9 @@ package com.medical.management.treatmentstages.entity;
 
 import com.medical.management.treatmentroutes.entity.TreatmentRoute;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -50,8 +49,8 @@ public class TreatmentStage {
     @Builder.Default
     private Integer sequenceOrder = 1;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false, length = 30)
+    @Convert(converter = TreatmentStageStatusConverter.class)
+    @Column(name = "status", nullable = false, length = 50)
     @Builder.Default
     private TreatmentStageStatus status = TreatmentStageStatus.PENDING;
 

@@ -31,4 +31,6 @@ public interface PaymentService {
     AppointmentInvoicePreviewResponse previewAppointmentInvoice(Long appointmentId);
 
     PaymentResponse createInvoiceForAppointment(Long appointmentId, CreateAppointmentInvoiceRequest request);
+
+    byte[] generateInvoicePdf(Long id);
 }
