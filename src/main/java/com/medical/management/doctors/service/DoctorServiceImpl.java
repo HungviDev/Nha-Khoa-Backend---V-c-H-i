@@ -8,6 +8,8 @@ import com.medical.management.doctors.dto.DoctorResponse;
 import com.medical.management.doctors.dto.DoctorUpdateRequest;
 import com.medical.management.doctors.entity.Doctor;
 import com.medical.management.doctors.repository.DoctorRepository;
+import com.medical.management.roles.entity.Role;
+import com.medical.management.roles.repository.RoleRepository;
 import com.medical.management.users.entity.User;
 import com.medical.management.users.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +24,7 @@ public class DoctorServiceImpl implements DoctorService {
 
     private final DoctorRepository doctorRepository;
     private final UserRepository userRepository;
+    private final RoleRepository roleRepository;
 
     @Override
     @Transactional(readOnly = true)
@@ -64,6 +67,12 @@ public class DoctorServiceImpl implements DoctorService {
                 .build();
 
         Doctor saved = doctorRepository.save(doctor);
+
+        Role doctorRole = roleRepository.findById(3l)
+                .orElseThrow(() -> new ResourceNotFoundException("Role", "id", 3l));
+        user.setRole(doctorRole);
+        userRepository.save(user);
+
         return DoctorResponse.fromEntity(saved);
     }
 
